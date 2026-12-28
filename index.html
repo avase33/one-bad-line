@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One Bad Line</title>
+<meta name="description" content="Ten short configs. One line in each opens the door. Can you find it? A cloud security game by Akhil Vase.">
+<meta property="og:title" content="One Bad Line">
+<meta property="og:description" content="Ten short configs. One line in each opens the door. Can you find it?">
+<meta property="og:image" content="https://avase33.github.io/one-bad-line/preview.png">
+<meta property="og:url" content="https://avase33.github.io/one-bad-line/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@112,760&family=Saira:wght@400;600&family=Sometype+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1b0d55;--deep:#12083d;--line:#4a34a8;--ink:#f5f1ff;--soft:#c9bdf5;--pink:#ff6aa3;--gold:#ffdf4a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Saira,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:Anybody,Impact,sans-serif;font-stretch:112%;font-weight:760;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+main{max-width:1160px;margin:auto;padding:28px max(4vw,16px) 40px}
+header{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:end;justify-content:space-between;margin-bottom:24px}
+h1{font-size:clamp(34px,6vw,52px)}header p,footer{margin:0;color:var(--soft)}a{color:var(--gold)}footer{margin-top:28px}
+.play{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:36px;align-items:start}
+.say{min-height:58px;margin:0 0 14px}.say h2{font-size:clamp(22px,3vw,28px)}.say p{margin:4px 0 0;color:var(--soft)}
+.code{background:var(--deep);border-radius:14px;padding:12px 0;overflow-x:auto}
+.code button{display:flex;gap:14px;width:100%;min-width:max-content;min-height:36px;align-items:center;text-align:left;border:0;background:none;padding:3px 18px 3px 14px;font:500 16px/1.5 "Sometype Mono",ui-monospace,monospace;white-space:pre}
+.code i{font-style:normal;color:#8f7fd6;width:20px;text-align:right;flex:none}
+.code button:not([disabled]):hover{background:#3a2596}.code [disabled]{cursor:default;color:var(--ink)}
+.code .bad{background:var(--pink);color:#1a0628}.code .bad i{color:#1a0628}.code .no{color:#9d8fd9;text-decoration:line-through;animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.why{margin-top:18px;min-height:150px}.why p{margin:0 0 10px;max-width:62ch}.why b{color:var(--gold);font-weight:600}
+.why code{font:500 15px/1.5 "Sometype Mono",monospace;background:var(--deep);padding:3px 8px;border-radius:6px;overflow-wrap:anywhere}
+.go{border:0;border-radius:10px;background:var(--gold);color:#1a0c50;font-weight:600;padding:11px 24px;min-height:46px;margin:6px 10px 0 0}.go.b{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.seal{text-align:center}.seal svg{width:100%;height:auto;display:block}.seal p{margin:8px 0 0;color:var(--soft)}
+.seal use{fill:none;stroke-width:1.1}.ring{animation:in .9s ease-out}@keyframes in{from{opacity:0;transform:scale(.8) rotate(-30deg)}}
+.big{font-size:clamp(56px,11vw,104px)}
+@media(max-width:760px){.play{grid-template-columns:minmax(0,1fr);gap:16px}.seal{order:-1;display:flex;align-items:center;gap:16px;text-align:left}.seal svg{width:120px}.seal p{margin:0}.code button{font-size:14px;min-height:40px;padding-right:12px}main{padding-top:18px}header{margin-bottom:14px}.done .seal svg{width:210px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body><main>
+<header><h1>One Bad Line</h1><p>Ten configs. One line in each opens the door. By <a href="https://www.linkedin.com/in/avase77">Akhil Vase</a></p></header>
+<div class="play" id="play"><section><div class="say" id="say" aria-live="polite"></div><div class="code" id="code"></div><div class="why" id="why" aria-live="polite"></div></section>
+<aside class="seal"><svg id="seal" viewBox="-200 -200 400 400" role="img" aria-label="A seal that grows one ring for each line you find"></svg><p id="count"></p></aside></div>
+<footer>All configs are made up. <a href="https://github.com/avase33/one-bad-line">See the code</a></footer>
+</main>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+// Each round: title, hint, config, accepted lines (the first one is highlighted), why it is bad, a better line
+const R=[
+['An S3 bucket policy','The bucket holds payslips.',`{
+  "Effect": "Allow",
+  "Principal": "*",
+  "Action": "s3:GetObject",
+  "Resource": "arn:aws:s3:::payslips/*"
+}`,[3],'The star means anyone on the internet, signed in or not. The policy only looks narrow because the action is just "read".','"Principal": {"AWS": "arn:aws:iam::111122223333:role/payroll-app"}'],
+['A security group in Terraform','For a web server.',`resource "aws_security_group" "web" {
+  ingress {
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+  ingress {
+    from_port   = 22
+    to_port     = 22
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+}`,[12],'Port 443 is open to everyone because it is a website. Port 22 is the admin login, and it is open to everyone too.','no port 22 rule at all: use Session Manager'],
+['A Dockerfile','It builds and runs without a problem.',`FROM node:22-slim
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+ENV DB_PASSWORD=winter2026
+COPY src ./src
+USER node
+CMD ["node", "src/server.js"]`,[5],'The password is now part of the image. Anyone who can pull the image can read it, even if a later line removes it.','nothing here: read it from a secrets manager when the app starts'],
+['A database in Terraform','Encrypted, backed up, protected from deletion.',`resource "aws_db_instance" "customers" {
+  engine                  = "postgres"
+  instance_class          = "db.t4g.medium"
+  storage_encrypted       = true
+  backup_retention_period = 14
+  deletion_protection     = true
+  publicly_accessible     = true
+  multi_az                = true
+}`,[7],'It asks AWS for a public address for the customer database. After that, one loose security group rule is all that stands between it and the internet.','publicly_accessible = false'],
+['A Kubernetes pod','A small tool that collects logs.',`apiVersion: v1
+kind: Pod
+metadata:
+  name: log-agent
+spec:
+  containers:
+    - name: agent
+      image: registry.example/log-agent:4.2
+      securityContext:
+        privileged: true
+        readOnlyRootFilesystem: true`,[10],'A privileged container has almost the same power as the machine it runs on. Break into this pod and you own the node, and every other pod on it.','privileged: false'],
+['Rules for an AI agent','It answers support tickets. The format is made up.',`agent: support-bot
+can_read:
+  - tickets
+  - help_pages
+  - customer_records
+can_send_email_to: "*"
+max_refund_usd: 50
+ask_a_person_above_usd: 50`,[6],'The agent reads text from strangers and can open customer records. If one ticket tricks it, this line lets it mail those records anywhere.','can_send_email_to: address_on_the_ticket'],
+['A Kubernetes network policy','The comment says it blocks everything.',`# deny all traffic into this namespace
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+  ingress:
+    - {}`,[11],'An empty rule does not mean "nothing". It means "from anywhere, on any port". The name says deny and the file allows everything.','delete the ingress block: no rules means nothing gets in'],
+['An IAM policy for a developer','It lets her ship functions to dev.',`{ "Statement": [
+  { "Effect": "Allow",
+    "Action": ["lambda:CreateFunction",
+               "lambda:InvokeFunction"],
+    "Resource": "arn:aws:lambda:*:*:function:dev-*" },
+  { "Effect": "Allow",
+    "Action": "iam:PassRole",
+    "Resource": "*" }
+] }`,[8],'She can hand any role that Lambda may use to her own function, even an admin one, and then run it. A dev permission has become an admin permission.','"Resource": "arn:aws:iam::111122223333:role/dev-lambda"'],
+['Who may use the deploy role','GitHub Actions signs in without a password.',`{ "Effect": "Allow",
+  "Principal": { "Federated": "arn:aws:iam::111122223333:oidc-provider/token.actions.githubusercontent.com" },
+  "Action": "sts:AssumeRoleWithWebIdentity",
+  "Condition": {
+    "StringEquals": {
+      "token.actions.githubusercontent.com:aud": "sts.amazonaws.com" },
+    "StringLike": {
+      "token.actions.githubusercontent.com:sub": "repo:acme*" } } }`,[8],'The star comes right after the name. So it also matches acme-tools or acme123, and anyone can open a GitHub account with a name like that.','"repo:acme/shop:ref:refs/heads/main"'],
+['A GitHub Actions workflow','It tests every pull request on a public repo.',`on: pull_request_target
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: \${{ github.event.pull_request.head.sha }}
+      - run: npm ci && npm test
+        env:
+          NPM_TOKEN: \${{ secrets.NPM_TOKEN }}`,[8,1],'pull_request_target runs with the secrets of your repo. This line then loads code from a stranger, and the next one runs it. The token is theirs.','on: pull_request, which gives a stranger\u2019s code no secrets']];
+let n=0,hit=[],tries=0;
+const C=['#f5f1ff','#ffdf4a','#ff6aa3','#4cc9ff','#a78bff'];
+const ring=(i,ok,fresh)=>{const r=26+i*17,N=[6,8,9,10,12,14,15,16,18,20][i],a=7+i*.9,p=[];for(let k=0;k<=N*16;k++){const t=k/(N*16)*2*Math.PI,q=r+a*Math.cos(N*t)+a*.28*Math.cos(3*N*t);p.push((q*Math.cos(t)).toFixed(1)+' '+(q*Math.sin(t)).toFixed(1))}
+return `<g class="${fresh?'ring':''}" stroke="${ok?C[i%5]:'#4a34a8'}" ${ok?'':'stroke-dasharray="2 7"'}><path id="q${i}" d="M${p.join('L')}Z" fill="none" stroke-width="1.1"/>${ok?[1,2,3,4,5].map(k=>`<use href="#q${i}" transform="rotate(${(360/N/6*k).toFixed(3)})"/>`).join(''):''}</g>`};
+const seal=()=>{$('seal').innerHTML='<path d="M0-9a7 7 0 0 1 3.5 13l2.5 9h-12l2.5-9a7 7 0 0 1 3.5-13z" fill="#f5f1ff"/>'+hit.map((h,i)=>ring(i,h,i==hit.length-1)).join('')+(hit.length<10?`<circle r="${26+hit.length*17}" fill="none" stroke="#4a34a8" stroke-dasharray="3 6"/>`:'');
+$('count').textContent=hit.length?`${hit.filter(Boolean).length} found of ${hit.length}`:'Your seal grows with every line you find.'};
+const show=()=>{const [t,s,c]=R[n];tries=0;$('say').innerHTML=`<h2>${t}</h2><p>${n+1} of 10. ${s} Click the bad line.</p>`;$('why').innerHTML='';
+$('code').innerHTML=c.split('\n').map((l,i)=>`<button id="l${i+1}" data-l="${i+1}"><i>${i+1}</i>${esc(l)}</button>`).join('');$('code').scrollLeft=0;seal()};
+const end=ok=>{const [,,,b,w,f]=R[n];hit.push(ok);$('code').querySelectorAll('button').forEach(x=>x.disabled=true);$('l'+b[0]).className='bad';
+$('why').innerHTML=`<p><b>${ok?(tries?'Got it on the second try.':'That is the one.'):`It was line ${b[0]}.`}</b> ${esc(w)}</p><p>Better: <code>${esc(f)}</code></p><button class="go" id="next">${n<9?'Next config':'See my seal'}</button>`;seal();$('next').focus({preventScroll:true});$('next').onclick=()=>{n++;n<10?show():done()}};
+const done=()=>{const s=hit.filter(Boolean).length;$('play').classList.add('done');let best=s;try{best=Math.max(s,+localStorage.getItem('onebadline')||0);localStorage.setItem('onebadline',best)}catch(e){}
+$('say').innerHTML='';$('code').style.display='none';$('why').innerHTML=`<p class="big">${s} of 10</p><p>${s==10?'Every hole found. Please review our pull requests.':s>7?'Very sharp. Not much gets past you.':s>4?'Good eye. The last three rounds catch most people.':'Now you know ten new things to look for in a review.'}${best>s?` Your best is ${best}.`:''}</p><button class="go" id="copy">Copy my result</button><button class="go b" id="again">Play again</button>`;
+$('copy').onclick=async()=>{const t=`I found ${s} of 10 bad lines in One Bad Line, a cloud security game by Akhil Vase. How many can you find? https://avase33.github.io/one-bad-line/`;try{await navigator.clipboard.writeText(t);$('copy').textContent='Copied'}catch(e){$('copy').textContent='Copy the text below';$('copy').insertAdjacentHTML('afterend',`<p>${t}</p>`)}};
+$('again').onclick=()=>{n=0;hit=[];$('play').classList.remove('done');$('code').style.display='';show()}};
+$('code').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const l=+b.dataset.l;if(R[n][3].includes(l))return end(true);b.disabled=true;b.className='no';if(++tries>1)return end(false);$('why').innerHTML='<p><b>Not that one.</b> One more try.</p>'};
+show()}</script></body></html>
